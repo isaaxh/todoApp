@@ -17,6 +17,7 @@ export default function Home() {
     toggleTodo,
     deleteTodo,
     updateTitle,
+    updateDueDate,
   } = useTodos();
 
   return (
@@ -53,6 +54,7 @@ export default function Home() {
                 onToggle={toggleTodo}
                 onDelete={deleteTodo}
                 onUpdateTitle={updateTitle}
+                onUpdateDueDate={updateDueDate}
               />
             </CardContent>
           </Card>

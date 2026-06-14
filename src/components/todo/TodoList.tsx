@@ -8,6 +8,7 @@ interface TodoListProps {
   onToggle: (id: string) => void;
   onDelete: (id: string) => void;
   onUpdateTitle: (id: string, title: string) => void;
+  onUpdateDueDate: (id: string, dueDate: string | null) => void;
 }
 
 export function TodoList({
@@ -15,6 +16,7 @@ export function TodoList({
   onToggle,
   onDelete,
   onUpdateTitle,
+  onUpdateDueDate,
 }: TodoListProps) {
   if (todos.length === 0) {
     return (
@@ -25,7 +27,7 @@ export function TodoList({
   }
 
   return (
-    <div className="divide-y">
+    <div className="flex flex-col">
       {todos.map((todo) => (
         <TodoItem
           key={todo.id}
@@ -33,6 +35,7 @@ export function TodoList({
           onToggle={onToggle}
           onDelete={onDelete}
           onUpdateTitle={onUpdateTitle}
+          onUpdateDueDate={onUpdateDueDate}
         />
       ))}
     </div>

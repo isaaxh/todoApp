@@ -30,7 +30,7 @@ export function useTodos() {
     }
   }, [todos, loaded]);
 
-  const addTodo = useCallback((title: string) => {
+  const addTodo = useCallback((title: string, dueDate?: string | null) => {
     if (!title.trim()) return;
     setState((prev) => ({
       ...prev,
@@ -41,6 +41,7 @@ export function useTodos() {
           title: title.trim(),
           completed: false,
           createdAt: Date.now(),
+          dueDate: dueDate ?? null,
         },
       ],
     }));
@@ -71,13 +72,28 @@ export function useTodos() {
     }));
   }, []);
 
+  const updateDueDate = useCallback((id: string, dueDate: string | null) => {
+    setState((prev) => ({
+      ...prev,
+      todos: prev.todos.map((t) =>
+        t.id === id ? { ...t, dueDate } : t,
+      ),
+    }));
+  }, []);
+
   const filteredTodos = useMemo(() => {
     const sorted = (list: Todo[]) =>
-      [...list].sort((a, b) => Number(a.completed) - Number(b.completed));
+      [...list].sort((a, b) => {
+        if (a.completed !== b.completed) return Number(a.completed) - Number(b.completed);
+        if (a.dueDate && b.dueDate) return a.dueDate.localeCompare(b.dueDate);
+        if (a.dueDate) return -1;
+        if (b.dueDate) return 1;
+        return 0;
+      });
 
     switch (filter) {
       case "active":
-        return todos.filter((t) => !t.completed);
+        return sorted(todos.filter((t) => !t.completed));
       case "completed":
         return todos.filter((t) => t.completed);
       default:
@@ -94,5 +110,6 @@ export function useTodos() {
     toggleTodo,
     deleteTodo,
     updateTitle,
+    updateDueDate,
   };
 }

@@ -3,4 +3,5 @@ export interface Todo {
   title: string;
   completed: boolean;
   createdAt: number;
+  dueDate: string | null;
 }
