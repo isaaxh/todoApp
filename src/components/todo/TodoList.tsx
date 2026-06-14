@@ -11,6 +11,7 @@ interface TodoListProps {
   onUpdateTitle: (id: string, title: string) => void;
   onUpdateDueDate: (id: string, dueDate: string | null) => void;
   onUpdatePriority: (id: string, priority: Priority) => void;
+  onUpdateTags: (id: string, tags: string[]) => void;
 }
 
 export function TodoList({
@@ -20,6 +21,7 @@ export function TodoList({
   onUpdateTitle,
   onUpdateDueDate,
   onUpdatePriority,
+  onUpdateTags,
 }: TodoListProps) {
   const [editingId, setEditingId] = useState<string | null>(null);
 
@@ -45,6 +47,7 @@ export function TodoList({
           onUpdateTitle={onUpdateTitle}
           onUpdateDueDate={onUpdateDueDate}
           onUpdatePriority={onUpdatePriority}
+          onUpdateTags={onUpdateTags}
         />
       ))}
     </div>

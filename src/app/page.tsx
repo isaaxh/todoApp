@@ -4,8 +4,9 @@ import { useTodos } from "@/hooks/useTodos";
 import { TodoForm } from "@/components/todo/TodoForm";
 import { TodoList } from "@/components/todo/TodoList";
 import { FilterBar } from "@/components/todo/FilterBar";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { ListTodo } from "lucide-react";
+import { ListTodo, X } from "lucide-react";
 
 export default function Home() {
   const {
@@ -13,12 +14,16 @@ export default function Home() {
     allTodos,
     filter,
     setFilter,
+    tagFilter,
+    setTagFilter,
+    allTags,
     addTodo,
     toggleTodo,
     deleteTodo,
     updateTitle,
     updateDueDate,
     updatePriority,
+    updateTags,
   } = useTodos();
 
   return (
@@ -50,6 +55,25 @@ export default function Home() {
                   completed: allTodos.filter((t) => t.completed).length,
                 }}
               />
+              {allTags.length > 0 && (
+                <div className="flex gap-1.5 flex-wrap items-center">
+                  <span className="text-xs text-muted-foreground">Tags:</span>
+                  {allTags.map((tag) => (
+                    <Button
+                      key={tag}
+                      variant={tagFilter === tag ? "default" : "outline"}
+                      size="sm"
+                      onClick={() => setTagFilter(tagFilter === tag ? null : tag)}
+                      className="h-6 text-xs px-2"
+                    >
+                      {tag}
+                      {tagFilter === tag && (
+                        <X className="h-3 w-3 ml-1" onClick={(e) => { e.stopPropagation(); setTagFilter(null); }} />
+                      )}
+                    </Button>
+                  ))}
+                </div>
+              )}
               <TodoList
                 todos={todos}
                 onToggle={toggleTodo}
@@ -57,6 +81,7 @@ export default function Home() {
                 onUpdateTitle={updateTitle}
                 onUpdateDueDate={updateDueDate}
                 onUpdatePriority={updatePriority}
+                onUpdateTags={updateTags}
               />
             </CardContent>
           </Card>

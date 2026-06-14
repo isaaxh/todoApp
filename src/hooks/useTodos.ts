@@ -18,12 +18,17 @@ export function useTodos() {
     loaded: false,
   });
   const [filter, setFilter] = useState<Filter>("all");
+  const [tagFilter, setTagFilter] = useState<string | null>(null);
 
   useEffect(() => {
     // Syncing external store (localStorage) after hydration — intentional
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setState({
-      todos: getFromStorage<Todo[]>("todos", []),
+      todos: getFromStorage<Todo[]>("todos", []).map((t) => ({
+        ...t,
+        priority: t.priority ?? "medium",
+        tags: t.tags ?? [],
+      })),
       loaded: true,
     });
   }, []);
@@ -37,7 +42,7 @@ export function useTodos() {
   }, [todos, loaded]);
 
   const addTodo = useCallback(
-    (title: string, dueDate?: string | null, priority?: Priority) => {
+    (title: string, dueDate?: string | null, priority?: Priority, tags?: string[]) => {
       if (!title.trim()) return;
       setState((prev) => ({
         ...prev,
@@ -50,6 +55,7 @@ export function useTodos() {
             createdAt: Date.now(),
             dueDate: dueDate ?? null,
             priority: priority ?? "medium",
+            tags: tags ?? [],
           },
         ],
       }));
@@ -100,9 +106,28 @@ export function useTodos() {
     }));
   }, []);
 
+  const updateTags = useCallback((id: string, tags: string[]) => {
+    setState((prev) => ({
+      ...prev,
+      todos: prev.todos.map((t) =>
+        t.id === id ? { ...t, tags } : t,
+      ),
+    }));
+  }, []);
+
+  const allTags = useMemo(() => {
+    const tagSet = new Set<string>();
+    todos.forEach((t) => t.tags.forEach((tag) => tagSet.add(tag)));
+    return [...tagSet].sort();
+  }, [todos]);
+
   const filteredTodos = useMemo(() => {
-    const sorted = (list: Todo[]) =>
-      [...list].sort((a, b) => {
+    const list = tagFilter
+      ? todos.filter((t) => t.tags.includes(tagFilter))
+      : todos;
+
+    const sorted = (input: Todo[]) =>
+      [...input].sort((a, b) => {
         if (a.completed !== b.completed) return Number(a.completed) - Number(b.completed);
         const pw = PRIORITY_WEIGHT[a.priority] - PRIORITY_WEIGHT[b.priority];
         if (pw !== 0) return pw;
@@ -114,24 +139,28 @@ export function useTodos() {
 
     switch (filter) {
       case "active":
-        return sorted(todos.filter((t) => !t.completed));
+        return sorted(list.filter((t) => !t.completed));
       case "completed":
-        return todos.filter((t) => t.completed);
+        return list.filter((t) => t.completed);
       default:
-        return sorted(todos);
+        return sorted(list);
     }
-  }, [todos, filter]);
+  }, [todos, filter, tagFilter]);
 
   return {
     todos: filteredTodos,
     allTodos: todos,
     filter,
     setFilter,
+    tagFilter,
+    setTagFilter,
+    allTags,
     addTodo,
     toggleTodo,
     deleteTodo,
     updateTitle,
     updateDueDate,
     updatePriority,
+    updateTags,
   };
 }

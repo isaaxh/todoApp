@@ -7,4 +7,5 @@ export interface Todo {
   createdAt: number;
   dueDate: string | null;
   priority: Priority;
+  tags: string[];
 }
