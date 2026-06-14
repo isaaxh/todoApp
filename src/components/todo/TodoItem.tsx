@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { memo, useState } from "react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Pencil, Trash2, Check, X, ChevronUp } from "lucide-react";
 import { Todo, type Priority } from "@/types/todo";
@@ -13,7 +14,7 @@ const MAX_VISIBLE_TAGS = 3;
 interface TodoItemProps {
   todo: Todo;
   isEditing: boolean;
-  onStartEdit: () => void;
+  onStartEdit: (id: string) => void;
   onStopEdit: () => void;
   onToggle: (id: string) => void;
   onDelete: (id: string) => void;
@@ -21,6 +22,7 @@ interface TodoItemProps {
   onUpdateDueDate: (id: string, dueDate: string | null) => void;
   onUpdatePriority: (id: string, priority: Priority) => void;
   onUpdateTags: (id: string, tags: string[]) => void;
+  onUpdateNotes: (id: string, notes: string) => void;
 }
 
 function isOverdue(dueDate: string | null, completed: boolean): boolean {
@@ -41,7 +43,7 @@ const priorityStyles: Record<Priority, string> = {
 
 const priorities: Priority[] = ["low", "medium", "high"];
 
-export function TodoItem({
+function TodoItemInner({
   todo,
   isEditing,
   onStartEdit,
@@ -52,10 +54,12 @@ export function TodoItem({
   onUpdateDueDate,
   onUpdatePriority,
   onUpdateTags,
+  onUpdateNotes,
 }: TodoItemProps) {
   const [editTitle, setEditTitle] = useState(todo.title);
   const [editDueDate, setEditDueDate] = useState(todo.dueDate ?? "");
   const [editPriority, setEditPriority] = useState(todo.priority);
+  const [editNotes, setEditNotes] = useState(todo.notes ?? "");
   const [editTags, setEditTags] = useState<string[]>(todo.tags);
   const [tagInput, setTagInput] = useState("");
   const [showAllTags, setShowAllTags] = useState(false);
@@ -73,8 +77,9 @@ export function TodoItem({
     setEditTitle(todo.title);
     setEditDueDate(todo.dueDate ?? "");
     setEditPriority(todo.priority);
+    setEditNotes(todo.notes ?? "");
     setEditTags(todo.tags);
-    onStartEdit();
+    onStartEdit(todo.id);
   };
 
   const handleSave = () => {
@@ -83,6 +88,7 @@ export function TodoItem({
     }
     onUpdateDueDate(todo.id, editDueDate || null);
     onUpdatePriority(todo.id, editPriority);
+    onUpdateNotes(todo.id, editNotes);
     onUpdateTags(todo.id, editTags);
     onStopEdit();
   };
@@ -135,6 +141,12 @@ export function TodoItem({
               <X className="h-4 w-4" />
             </Button>
           </div>
+          <Textarea
+            value={editNotes}
+            onChange={(e) => setEditNotes(e.target.value)}
+            placeholder="Notes (markdown supported)..."
+            className="min-h-[60px] text-xs"
+          />
           <div className="flex gap-1">
             {priorities.map((p) => (
               <Button
@@ -259,8 +271,15 @@ export function TodoItem({
               )}
             </div>
           )}
+          {todo.notes && (
+            <div className="text-xs text-muted-foreground whitespace-pre-wrap mt-1 line-clamp-3">
+              {todo.notes}
+            </div>
+          )}
         </div>
       )}
     </div>
   );
 }
+
+export const TodoItem = memo(TodoItemInner);

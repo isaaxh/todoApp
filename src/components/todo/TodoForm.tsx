@@ -2,13 +2,14 @@
 
 import { useState } from "react";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Plus, X } from "lucide-react";
 import type { Priority } from "@/types/todo";
 import { BUILT_IN_TAGS } from "@/lib/tags";
 
 interface TodoFormProps {
-  onAdd: (title: string, dueDate?: string | null, priority?: Priority, tags?: string[]) => void;
+  onAdd: (title: string, dueDate?: string | null, priority?: Priority, tags?: string[], notes?: string) => void;
 }
 
 const priorities: { value: Priority; label: string }[] = [
@@ -21,6 +22,7 @@ export function TodoForm({ onAdd }: TodoFormProps) {
   const [title, setTitle] = useState("");
   const [dueDate, setDueDate] = useState("");
   const [priority, setPriority] = useState<Priority>("medium");
+  const [notes, setNotes] = useState("");
   const [tags, setTags] = useState<string[]>([]);
   const [tagInput, setTagInput] = useState("");
   const [showSuggestions, setShowSuggestions] = useState(false);
@@ -43,10 +45,11 @@ export function TodoForm({ onAdd }: TodoFormProps) {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!title.trim()) return;
-    onAdd(title, dueDate || null, priority, tags);
+    onAdd(title, dueDate || null, priority, tags, notes || undefined);
     setTitle("");
     setDueDate("");
     setPriority("medium");
+    setNotes("");
     setTags([]);
   };
 
@@ -127,6 +130,12 @@ export function TodoForm({ onAdd }: TodoFormProps) {
               ))}
             </div>
           )}
+          <Textarea
+            placeholder="Notes (markdown supported)..."
+            value={notes}
+            onChange={(e) => setNotes(e.target.value)}
+            className="min-h-[60px] text-xs"
+          />
         </div>
       </div>
     </form>

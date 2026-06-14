@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback, useMemo } from "react";
+import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { Todo, type Priority } from "@/types/todo";
 import { getFromStorage, setToStorage } from "@/lib/storage";
 
@@ -19,6 +19,9 @@ export function useTodos() {
   });
   const [filter, setFilter] = useState<Filter>("all");
   const [tagFilter, setTagFilter] = useState<string | null>(null);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [lastDeleted, setLastDeleted] = useState<Todo | null>(null);
+  const undoTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     // Syncing external store (localStorage) after hydration — intentional
@@ -42,7 +45,7 @@ export function useTodos() {
   }, [todos, loaded]);
 
   const addTodo = useCallback(
-    (title: string, dueDate?: string | null, priority?: Priority, tags?: string[]) => {
+    (title: string, dueDate?: string | null, priority?: Priority, tags?: string[], notes?: string) => {
       if (!title.trim()) return;
       setState((prev) => ({
         ...prev,
@@ -56,6 +59,7 @@ export function useTodos() {
             dueDate: dueDate ?? null,
             priority: priority ?? "medium",
             tags: tags ?? [],
+            notes: notes || undefined,
           },
         ],
       }));
@@ -73,10 +77,33 @@ export function useTodos() {
   }, []);
 
   const deleteTodo = useCallback((id: string) => {
+    const deleted = todos.find((t) => t.id === id);
+    if (deleted) {
+      if (undoTimeoutRef.current) clearTimeout(undoTimeoutRef.current);
+      undoTimeoutRef.current = setTimeout(() => setLastDeleted(null), 5000);
+      setLastDeleted(deleted);
+    }
     setState((prev) => ({
       ...prev,
       todos: prev.todos.filter((t) => t.id !== id),
     }));
+  }, [todos]);
+
+  const undoDelete = useCallback(() => {
+    if (undoTimeoutRef.current) clearTimeout(undoTimeoutRef.current);
+    if (lastDeleted) {
+      setState((s) => ({
+        ...s,
+        todos: [...s.todos, { ...lastDeleted, id: crypto.randomUUID() }],
+      }));
+    }
+    setLastDeleted(null);
+  }, [lastDeleted]);
+
+  const clearLastDeleted = useCallback(() => {
+    if (undoTimeoutRef.current) clearTimeout(undoTimeoutRef.current);
+    undoTimeoutRef.current = null;
+    setLastDeleted(null);
   }, []);
 
   const updateTitle = useCallback((id: string, title: string) => {
@@ -115,6 +142,15 @@ export function useTodos() {
     }));
   }, []);
 
+  const updateNotes = useCallback((id: string, notes: string) => {
+    setState((prev) => ({
+      ...prev,
+      todos: prev.todos.map((t) =>
+        t.id === id ? { ...t, notes: notes || undefined } : t,
+      ),
+    }));
+  }, []);
+
   const allTags = useMemo(() => {
     const tagSet = new Set<string>();
     todos.forEach((t) => t.tags.forEach((tag) => tagSet.add(tag)));
@@ -122,9 +158,20 @@ export function useTodos() {
   }, [todos]);
 
   const filteredTodos = useMemo(() => {
-    const list = tagFilter
-      ? todos.filter((t) => t.tags.includes(tagFilter))
-      : todos;
+    let list = todos;
+
+    if (tagFilter) {
+      list = list.filter((t) => t.tags.includes(tagFilter));
+    }
+
+    if (searchQuery.trim()) {
+      const q = searchQuery.trim().toLowerCase();
+      list = list.filter(
+        (t) =>
+          t.title.toLowerCase().includes(q) ||
+          t.tags.some((tag) => tag.toLowerCase().includes(q)),
+      );
+    }
 
     const sorted = (input: Todo[]) =>
       [...input].sort((a, b) => {
@@ -145,7 +192,7 @@ export function useTodos() {
       default:
         return sorted(list);
     }
-  }, [todos, filter, tagFilter]);
+  }, [todos, filter, tagFilter, searchQuery]);
 
   return {
     todos: filteredTodos,
@@ -155,12 +202,18 @@ export function useTodos() {
     tagFilter,
     setTagFilter,
     allTags,
+    searchQuery,
+    setSearchQuery,
     addTodo,
     toggleTodo,
+    lastDeleted,
     deleteTodo,
+    undoDelete,
+    clearLastDeleted,
     updateTitle,
     updateDueDate,
     updatePriority,
     updateTags,
+    updateNotes,
   };
 }

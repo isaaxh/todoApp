@@ -8,4 +8,5 @@ export interface Todo {
   dueDate: string | null;
   priority: Priority;
   tags: string[];
+  notes?: string;
 }
