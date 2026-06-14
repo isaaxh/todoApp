@@ -5,6 +5,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
+import { DatePicker } from "@/components/ui/date-picker";
 import { Pencil, Trash2, Check, X, ChevronUp } from "lucide-react";
 import { Todo, type Priority } from "@/types/todo";
 import { BUILT_IN_TAGS } from "@/lib/tags";
@@ -36,9 +37,9 @@ function formatDueDate(dueDate: string): string {
 }
 
 const priorityStyles: Record<Priority, string> = {
-  high: "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400",
-  medium: "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400",
-  low: "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400",
+  high: "bg-destructive/10 text-destructive",
+  medium: "bg-primary/10 text-primary",
+  low: "bg-accent/10 text-accent",
 };
 
 const priorities: Priority[] = ["low", "medium", "high"];
@@ -100,14 +101,15 @@ function TodoItemInner({
   const overdue = isOverdue(todo.dueDate, todo.completed);
 
   return (
-    <div className={`flex items-center gap-2 py-2 px-3 group rounded-md border-l-2 ${overdue ? "bg-destructive/5 border-destructive" : "border-transparent"}`}>
+    <div className={`flex items-start gap-3 py-3 px-3 group rounded-lg transition-colors hover:bg-muted/30 ${overdue ? "bg-destructive/5" : ""}`}>
       <Checkbox
         checked={todo.completed}
         onCheckedChange={() => onToggle(todo.id)}
+        className="mt-0.5"
       />
       {isEditing ? (
-        <div className="flex flex-1 flex-col gap-1">
-          <div className="flex gap-1">
+        <div className="flex flex-1 flex-col gap-2">
+          <div className="flex gap-2">
             <Input
               value={editTitle}
               onChange={(e) => setEditTitle(e.target.value)}
@@ -118,16 +120,15 @@ function TodoItemInner({
                 if (e.key === "Escape") handleCancel();
               }}
             />
-            <Input
-              type="date"
+            <DatePicker
               value={editDueDate}
-              onChange={(e) => setEditDueDate(e.target.value)}
-              className="w-40 h-8"
+              onChange={setEditDueDate}
+              className="w-36"
             />
             <Button
               size="icon"
-              variant="ghost"
-              className="h-8 w-8"
+              variant="default"
+              className="h-8 w-8 shrink-0"
               onClick={handleSave}
             >
               <Check className="h-4 w-4" />
@@ -135,7 +136,7 @@ function TodoItemInner({
             <Button
               size="icon"
               variant="ghost"
-              className="h-8 w-8"
+              className="h-8 w-8 shrink-0"
               onClick={handleCancel}
             >
               <X className="h-4 w-4" />
@@ -155,7 +156,7 @@ function TodoItemInner({
                 variant={editPriority === p ? "default" : "outline"}
                 size="sm"
                 onClick={() => setEditPriority(p)}
-                className="flex-1 h-7 text-xs"
+                className="flex-1 h-7 text-xs capitalize"
               >
                 {p}
               </Button>
@@ -165,10 +166,10 @@ function TodoItemInner({
             {editTags.map((tag) => (
               <span
                 key={tag}
-                className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] font-medium bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
+                className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] font-mono font-medium bg-secondary/60 text-secondary-foreground"
               >
                 {tag}
-                <button type="button" onClick={() => setEditTags(editTags.filter((t) => t !== tag))} className="hover:text-zinc-900 dark:hover:text-zinc-100">
+                <button type="button" onClick={() => setEditTags(editTags.filter((t) => t !== tag))} className="hover:text-foreground transition-colors">
                   <X className="h-3 w-3" />
                 </button>
               </span>
@@ -184,15 +185,15 @@ function TodoItemInner({
                 }
               }}
               onBlur={addTag}
-              className="h-6 w-28 text-xs"
+              className="h-6 w-28 text-xs font-mono"
             />
             {BUILT_IN_TAGS.some((t) => !editTags.includes(t)) && (
               <button
                 type="button"
                 onClick={() => setShowSuggestions(!showSuggestions)}
-                className="text-[11px] px-1.5 py-0.5 rounded text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300"
+                className="micro-label text-muted-foreground hover:text-foreground transition-colors px-1"
               >
-                {showSuggestions ? "Hide suggestions" : "Suggestions"}
+                {showSuggestions ? "Hide" : "Suggestions"}
               </button>
             )}
             {showSuggestions && (
@@ -202,7 +203,7 @@ function TodoItemInner({
                     key={tag}
                     type="button"
                     onClick={() => setEditTags([...editTags, tag])}
-                    className="text-[11px] px-1.5 py-0.5 rounded border border-dashed border-zinc-300 dark:border-zinc-600 text-zinc-500 dark:text-zinc-400 hover:border-zinc-400 dark:hover:border-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300"
+                    className="text-[11px] px-1.5 py-0.5 rounded border border-dashed border-border text-muted-foreground hover:border-foreground/40 hover:text-foreground transition-colors font-mono"
                   >
                     +{tag}
                   </button>
@@ -212,70 +213,74 @@ function TodoItemInner({
           </div>
         </div>
       ) : (
-        <div className="flex-1 min-w-0 flex flex-col gap-0.5">
-          <div className="flex items-center gap-2">
-            <span
-              className={`text-sm truncate ${todo.completed ? "line-through text-muted-foreground" : ""}`}
-            >
-              {todo.title}
-            </span>
-            <span className={`shrink-0 px-1.5 py-0.5 rounded text-[10px] font-medium leading-none ${priorityStyles[todo.priority]}`}>
-              {todo.priority}
-            </span>
-            {todo.dueDate && (
+        <div className="flex-1 min-w-0 flex flex-col gap-1">
+          <div className="flex items-start gap-2">
+            <div className="flex-1 min-w-0">
               <span
-                className={`shrink-0 text-xs ${
-                  overdue ? "text-destructive font-medium" : "text-muted-foreground"
-                }`}
+                className={`text-sm font-medium leading-snug ${todo.completed ? "line-through text-muted-foreground" : ""}`}
               >
-                {formatDueDate(todo.dueDate)}
+                {todo.title}
               </span>
-            )}
-            <div className="ml-auto flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+              <div className="flex items-center gap-1.5 mt-1 flex-wrap">
+                <span className={`micro-label px-1.5 py-0.5 rounded ${priorityStyles[todo.priority]}`}>
+                  {todo.priority}
+                </span>
+                {todo.dueDate && (
+                  <span
+                    className={`micro-label ${
+                      overdue ? "text-destructive" : "text-muted-foreground"
+                    }`}
+                  >
+                    {formatDueDate(todo.dueDate)}
+                  </span>
+                )}
+                {todo.tags.length > 0 && (
+                  <>
+                    {(showAllTags ? todo.tags : todo.tags.slice(0, MAX_VISIBLE_TAGS)).map((tag) => (
+                      <span
+                        key={tag}
+                        className="micro-label text-muted-foreground"
+                      >
+                        #{tag}
+                      </span>
+                    ))}
+                    {todo.tags.length > MAX_VISIBLE_TAGS && (
+                      <button
+                        type="button"
+                        onClick={() => setShowAllTags(!showAllTags)}
+                        className="micro-label text-muted-foreground hover:text-foreground transition-colors"
+                      >
+                        {showAllTags ? <ChevronUp className="h-3 w-3" /> : `+${todo.tags.length - MAX_VISIBLE_TAGS}`}
+                      </button>
+                    )}
+                  </>
+                )}
+              </div>
+              {todo.notes && (
+                <div className="text-xs text-muted-foreground/80 whitespace-pre-wrap mt-1.5 line-clamp-2 leading-relaxed">
+                  {todo.notes}
+                </div>
+              )}
+            </div>
+            <div className="flex gap-1 shrink-0 opacity-0 group-hover:opacity-100 transition-opacity pt-0.5">
               <Button
                 size="icon"
                 variant="ghost"
-                className="h-8 w-8"
+                className="h-7 w-7"
                 onClick={handleStartEdit}
               >
-                <Pencil className="h-4 w-4" />
+                <Pencil className="h-3.5 w-3.5" />
               </Button>
               <Button
                 size="icon"
                 variant="ghost"
-                className="h-8 w-8"
+                className="h-7 w-7 hover:text-destructive"
                 onClick={() => onDelete(todo.id)}
               >
-                <Trash2 className="h-4 w-4" />
+                <Trash2 className="h-3.5 w-3.5" />
               </Button>
             </div>
           </div>
-          {todo.tags.length > 0 && (
-            <div className="flex gap-1 flex-wrap">
-              {(showAllTags ? todo.tags : todo.tags.slice(0, MAX_VISIBLE_TAGS)).map((tag) => (
-                <span
-                  key={tag}
-                  className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400"
-                >
-                  {tag}
-                </span>
-              ))}
-              {todo.tags.length > MAX_VISIBLE_TAGS && (
-                <button
-                  type="button"
-                  onClick={() => setShowAllTags(!showAllTags)}
-                  className="px-1.5 py-0.5 rounded text-[10px] font-medium text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300 transition-colors"
-                >
-                  {showAllTags ? <ChevronUp className="h-3 w-3" /> : `+${todo.tags.length - MAX_VISIBLE_TAGS}`}
-                </button>
-              )}
-            </div>
-          )}
-          {todo.notes && (
-            <div className="text-xs text-muted-foreground whitespace-pre-wrap mt-1 line-clamp-3">
-              {todo.notes}
-            </div>
-          )}
         </div>
       )}
     </div>

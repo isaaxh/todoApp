@@ -1,0 +1,79 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e2]:
+    - banner [ref=e3]:
+      - generic [ref=e4]:
+        - generic [ref=e6]: T
+        - heading "Task Board" [level=1] [ref=e7]
+        - button "Toggle theme" [ref=e8]:
+          - img
+          - generic [ref=e9]: Toggle theme
+    - main [ref=e10]:
+      - generic [ref=e12]:
+        - generic [ref=e15]: New task
+        - generic [ref=e17]:
+          - generic [ref=e18]:
+            - textbox "Add a todo..." [ref=e19]
+            - textbox [ref=e20]
+          - generic [ref=e21]:
+            - button "Low" [ref=e22]
+            - button "Medium" [ref=e23]
+            - button "High" [ref=e24]
+            - button [disabled]:
+              - img
+          - generic [ref=e25]:
+            - textbox "Add tag..." [ref=e26]
+            - button "Suggestions" [ref=e27]
+            - textbox "Notes (markdown supported)..." [ref=e28]
+        - generic [ref=e29]:
+          - img
+          - textbox "Search by title or tag..." [ref=e30]
+        - generic [ref=e31]:
+          - button "all 2" [ref=e32]:
+            - text: all
+            - generic [ref=e33]: "2"
+          - button "active 2" [ref=e34]:
+            - text: active
+            - generic [ref=e35]: "2"
+          - button "completed 0" [ref=e36]:
+            - text: completed
+            - generic [ref=e37]: "0"
+        - generic [ref=e38]:
+          - button "personal" [ref=e39]
+          - button "work" [ref=e40]
+        - generic [ref=e41]:
+          - generic [ref=e44]: All tasks2
+          - generic [ref=e46]:
+            - generic [ref=e48]:
+              - checkbox [ref=e49]
+              - checkbox [ref=e50]
+              - generic [ref=e52]:
+                - generic [ref=e53]:
+                  - text: Finish project report
+                  - generic [ref=e54]:
+                    - generic [ref=e55]: high
+                    - generic [ref=e56]: "#work"
+                  - generic [ref=e57]: Q2 review due next week
+                - generic [ref=e58]:
+                  - button [ref=e59]:
+                    - img
+                  - button [ref=e60]:
+                    - img
+            - generic [ref=e62]:
+              - checkbox [ref=e63]
+              - checkbox [ref=e64]
+              - generic [ref=e66]:
+                - generic [ref=e67]:
+                  - text: Buy groceries
+                  - generic [ref=e68]:
+                    - generic [ref=e69]: medium
+                    - generic [ref=e70]: Jun 20
+                    - generic [ref=e71]: "#personal"
+                  - generic [ref=e72]: Milk Eggs Bread Coffee
+                - generic [ref=e73]:
+                  - button [ref=e74]:
+                    - img
+                  - button [ref=e75]:
+                    - img
+  - button "Open Next.js Dev Tools" [ref=e81] [cursor=pointer]:
+    - img [ref=e82]
+  - alert [ref=e85]

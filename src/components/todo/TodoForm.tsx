@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
+import { DatePicker } from "@/components/ui/date-picker";
 import { Plus, X } from "lucide-react";
 import type { Priority } from "@/types/todo";
 import { BUILT_IN_TAGS } from "@/lib/tags";
@@ -63,11 +64,10 @@ export function TodoForm({ onAdd }: TodoFormProps) {
             onChange={(e) => setTitle(e.target.value)}
             className="flex-1"
           />
-          <Input
-            type="date"
+          <DatePicker
             value={dueDate}
-            onChange={(e) => setDueDate(e.target.value)}
-            className="w-40"
+            onChange={setDueDate}
+            className="w-36"
           />
         </div>
         <div className="flex gap-2">
@@ -91,10 +91,10 @@ export function TodoForm({ onAdd }: TodoFormProps) {
           {tags.map((tag) => (
             <span
               key={tag}
-              className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] font-medium bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
+              className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] font-mono font-medium bg-secondary/60 text-secondary-foreground"
             >
               {tag}
-              <button type="button" onClick={() => setTags(tags.filter((t) => t !== tag))} className="hover:text-zinc-900 dark:hover:text-zinc-100">
+              <button type="button" onClick={() => setTags(tags.filter((t) => t !== tag))} className="hover:text-foreground transition-colors">
                 <X className="h-3 w-3" />
               </button>
             </span>
@@ -105,15 +105,15 @@ export function TodoForm({ onAdd }: TodoFormProps) {
             onChange={(e) => setTagInput(e.target.value)}
             onKeyDown={handleTagKeyDown}
             onBlur={addTag}
-            className="h-6 w-28 text-xs"
+            className="h-6 w-28 text-xs font-mono"
           />
           {BUILT_IN_TAGS.some((t) => !tags.includes(t)) && (
             <button
               type="button"
               onClick={() => setShowSuggestions(!showSuggestions)}
-              className="text-[11px] px-1.5 py-0.5 rounded text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300"
+              className="micro-label text-muted-foreground hover:text-foreground transition-colors px-1"
             >
-              {showSuggestions ? "Hide suggestions" : "Suggestions"}
+              {showSuggestions ? "Hide" : "Suggestions"}
             </button>
           )}
           {showSuggestions && (
@@ -123,7 +123,7 @@ export function TodoForm({ onAdd }: TodoFormProps) {
                   key={tag}
                   type="button"
                   onClick={() => setTags([...tags, tag])}
-                  className="text-[11px] px-1.5 py-0.5 rounded border border-dashed border-zinc-300 dark:border-zinc-600 text-zinc-500 dark:text-zinc-400 hover:border-zinc-400 dark:hover:border-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300"
+                  className="text-[11px] px-1.5 py-0.5 rounded border border-dashed border-border text-muted-foreground hover:border-foreground/40 hover:text-foreground transition-colors font-mono"
                 >
                   +{tag}
                 </button>

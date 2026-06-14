@@ -16,8 +16,6 @@ interface TodoListProps {
   onUpdateNotes: (id: string, notes: string) => void;
 }
 
-const ITEM_HEIGHT = 48;
-
 export function TodoList({
   todos,
   onToggle,
@@ -34,7 +32,8 @@ export function TodoList({
   const virtualizer = useVirtualizer({
     count: todos.length,
     getScrollElement: () => scrollRef.current,
-    estimateSize: () => ITEM_HEIGHT,
+    estimateSize: () => 48,
+    measureElement: (el) => el.getBoundingClientRect().height,
     overscan: 5,
   });
 
@@ -61,9 +60,10 @@ export function TodoList({
           return (
             <div
               key={todo.id}
+              data-index={virtualItem.index}
+              ref={virtualizer.measureElement}
               className="absolute left-0 w-full"
               style={{
-                height: `${virtualItem.size}px`,
                 transform: `translateY(${virtualItem.start}px)`,
               }}
             >

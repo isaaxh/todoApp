@@ -18,11 +18,12 @@ export function FilterBar({ filter, onFilterChange, counts }: FilterBarProps) {
         <Button
           key={f}
           variant={filter === f ? "default" : "ghost"}
-          size="sm"
+          size="xs"
           onClick={() => onFilterChange(f)}
-          className="capitalize"
+          className="capitalize font-mono tracking-wide"
         >
-          {f} ({counts[f]})
+          {f}
+          <span className="ml-1 text-[10px] opacity-60">{counts[f]}</span>
         </Button>
       ))}
     </div>

@@ -1,0 +1,62 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e2]:
+    - banner [ref=e3]:
+      - generic [ref=e4]:
+        - generic [ref=e6]: T
+        - heading "Task Board" [level=1] [ref=e7]
+        - button "Toggle theme" [ref=e8]:
+          - img
+          - generic [ref=e9]: Toggle theme
+    - main [ref=e10]:
+      - generic [ref=e12]:
+        - generic [ref=e15]: New task
+        - generic [ref=e17]:
+          - generic [ref=e18]:
+            - textbox "Add a todo..." [ref=e19]
+            - generic [ref=e20]:
+              - button "Set date" [ref=e21] [cursor=pointer]:
+                - img [ref=e22]
+                - generic [ref=e24]: Set date
+              - textbox "Pick a due date" [ref=e25]
+          - generic [ref=e26]:
+            - button "Low" [ref=e27]
+            - button "Medium" [ref=e28]
+            - button "High" [ref=e29]
+            - button [disabled]:
+              - img
+          - generic [ref=e30]:
+            - textbox "Add tag..." [ref=e31]
+            - button "Suggestions" [ref=e32]
+            - textbox "Notes (markdown supported)..." [ref=e33]
+        - generic [ref=e34]:
+          - img
+          - textbox "Search by title or tag..." [ref=e35]
+        - generic [ref=e36]:
+          - button "all 1" [ref=e37]:
+            - text: all
+            - generic [ref=e38]: "1"
+          - button "active 1" [ref=e39]:
+            - text: active
+            - generic [ref=e40]: "1"
+          - button "completed 0" [ref=e41]:
+            - text: completed
+            - generic [ref=e42]: "0"
+        - generic [ref=e43]:
+          - generic [ref=e46]: All tasks1
+          - generic [ref=e50]:
+            - checkbox [ref=e51]
+            - checkbox [ref=e52]
+            - generic [ref=e54]:
+              - generic [ref=e55]:
+                - text: Grocery run
+                - generic [ref=e56]:
+                  - generic [ref=e57]: medium
+                  - generic [ref=e58]: Jul 4
+              - generic [ref=e59]:
+                - button [ref=e60]:
+                  - img
+                - button [ref=e61]:
+                  - img
+  - button "Open Next.js Dev Tools" [ref=e67] [cursor=pointer]:
+    - img [ref=e68]
+  - alert [ref=e71]

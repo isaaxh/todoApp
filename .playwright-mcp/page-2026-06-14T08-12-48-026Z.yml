@@ -1,0 +1,93 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e2]:
+    - banner [ref=e3]:
+      - generic [ref=e4]:
+        - generic [ref=e6]: T
+        - heading "Task Board" [level=1] [ref=e7]
+        - button "Toggle theme" [ref=e8]:
+          - img
+          - generic [ref=e9]: Toggle theme
+    - main [ref=e10]:
+      - generic [ref=e12]:
+        - generic [ref=e15]: New task
+        - generic [ref=e17]:
+          - generic [ref=e18]:
+            - textbox "Add a todo..." [ref=e19]
+            - generic [ref=e20]:
+              - generic:
+                - img
+                - generic: Set date
+              - textbox "Pick a due date" [ref=e21] [cursor=pointer]
+          - generic [ref=e22]:
+            - button "Low" [ref=e23]
+            - button "Medium" [ref=e24]
+            - button "High" [ref=e25]
+            - button [disabled]:
+              - img
+          - generic [ref=e26]:
+            - textbox "Add tag..." [ref=e27]
+            - button "Suggestions" [ref=e28]
+            - textbox "Notes (markdown supported)..." [ref=e29]
+        - generic [ref=e30]:
+          - img
+          - textbox "Search by title or tag..." [ref=e31]
+        - generic [ref=e32]:
+          - button "all 3" [ref=e33]:
+            - text: all
+            - generic [ref=e34]: "3"
+          - button "active 2" [ref=e35]:
+            - text: active
+            - generic [ref=e36]: "2"
+          - button "completed 1" [ref=e37]:
+            - text: completed
+            - generic [ref=e38]: "1"
+        - generic [ref=e39]:
+          - button "urgent" [ref=e40]
+          - button "work" [ref=e41]
+        - generic [ref=e42]:
+          - generic [ref=e45]: All tasks3
+          - generic [ref=e47]:
+            - generic [ref=e49]:
+              - checkbox [ref=e50]
+              - checkbox [ref=e51]
+              - generic [ref=e53]:
+                - generic [ref=e54]:
+                  - text: Quick task no notes
+                  - generic [ref=e56]: medium
+                - generic [ref=e57]:
+                  - button [ref=e58]:
+                    - img
+                  - button [ref=e59]:
+                    - img
+            - generic [ref=e61]:
+              - checkbox [ref=e62]
+              - checkbox [ref=e63]
+              - generic [ref=e65]:
+                - generic [ref=e66]:
+                  - text: Project planning with notes
+                  - generic [ref=e67]:
+                    - generic [ref=e68]: medium
+                    - generic [ref=e69]: "#work"
+                    - generic [ref=e70]: "#urgent"
+                  - generic [ref=e71]: Q2 review needs final numbers from finance
+                - generic [ref=e72]:
+                  - button [ref=e73]:
+                    - img
+                  - button [ref=e74]:
+                    - img
+            - generic [ref=e76]:
+              - checkbox [checked] [ref=e77]:
+                - img [ref=e79]
+              - checkbox [checked] [ref=e81]
+              - generic [ref=e83]:
+                - generic [ref=e84]:
+                  - text: Completed task
+                  - generic [ref=e86]: low
+                - generic [ref=e87]:
+                  - button [ref=e88]:
+                    - img
+                  - button [ref=e89]:
+                    - img
+  - button "Open Next.js Dev Tools" [ref=e95] [cursor=pointer]:
+    - img [ref=e96]
+  - alert [ref=e99]

@@ -1,6 +1,6 @@
 # Design System
 
-This project uses a dark-first "founder war-room / blueprint desk" visual system. Interfaces should feel like an editorial planning surface: dramatic, tactical, precise, and highly usable.
+This project uses a light/dark-adaptive "editorial planning desk" visual system. Light mode is a warm paper surface; dark mode is a deep ink blueprint desk. Interfaces should feel like a planning surface: warm, purposeful, precise, and highly usable.
 
 ---
 
@@ -11,7 +11,7 @@ This project uses a dark-first "founder war-room / blueprint desk" visual system
 - **Components:** shadcn-style primitives in `components/ui`
 - **Icons:** Lucide React
 - **Fonts:** IBM Plex Sans for UI, Fraunces for display headings, IBM Plex Mono for technical labels/code
-- **Dark mode:** `next-themes`, class-based, dark default
+- **Dark mode:** Custom `ThemeProvider` with localStorage persistence and flash-prevention inline script
 - **Utilities:** `cn()` from `@/lib/utils`
 
 ---
@@ -80,54 +80,76 @@ Defined in `app/globals.css`:
 
 ---
 
+## Utility Classes
+
+| Class              | Purpose                                         |
+| ------------------ | ----------------------------------------------- |
+| `.planner-bg`      | Blueprint grid background with colored glows    |
+| `.paper-card`      | Translucent card panel with shadow              |
+| `.glass-panel`     | High-impact translucent hero/header panel       |
+| `.blueprint-surface` | Compact grid surface for graphs and empty states |
+| `.command-strip`   | Amber-to-teal-to-violet gradient strip          |
+| `.micro-label`     | Technical uppercase label style (mono, tracked) |
+| `.overflow-fade`   | Faded edge on scrollable overflow containers    |
+| `.overdue-indicator` | Subtle red left-border for overdue items      |
+
 ## Components
 
-### Cards
+### Paper Card (`.paper-card`)
 
-Cards are rounded, translucent, and tactile.
-
-Use:
-
-```tsx
-<Card className="overflow-hidden">
-```
-
-Avoid plain white/gray cards. Nested item cards should use `bg-background/30`, borders, backdrop blur, and inner shadow.
+The primary content container. Rounded, translucent, and tactile with deep shadow. Used for the main todo panel.
 
 ### Buttons
 
-Primary buttons use `.command-strip`, pill radius, bold type, and hover lift. Outline buttons are translucent and should reveal amber/teal on hover.
+- **Default variant**: amber-themed with `.command-strip` hover effect, pill radius, bold type
+- **Outline variant**: translucent with border, reveals amber/teal on hover
+- **Ghost variant**: minimal, used for icon actions in TodoItem
+- Size `xs` is used for filter tabs and tag toggles
 
-### Inputs
+### Inputs & Textareas
 
-Inputs and textareas use rounded-xl, translucent backgrounds, inner shadows, and strong teal focus rings. They should feel embedded in the planning surface.
+Rounded, translucent backgrounds, inner shadows, and strong teal focus rings. Date inputs get `color-scheme: dark` in dark mode with inverted calendar picker icon.
 
-### Badges
+### Tags
 
-Badges are mono, uppercase, wide-tracked pills. Use them for system state, streaming mode, and model metadata.
+Rendered as `font-mono` pills with secondary background. Added inline via Input with Enter/comma key handler. Built-in tag suggestions shown as dashed-border buttons.
 
-### Graphs
+### Priority Badges
 
-Graph containers use `.blueprint-surface`. React Flow nodes should look like mini glass cards, with teal edge strokes and compact mono field lists.
+Three levels using semantic colors:
+- **High**: `destructive` tint
+- **Medium**: `primary` (amber) tint
+- **Low**: `accent` (teal) tint
+
+Rendered as `.micro-label` pills inline with the todo title.
+
+### FilterBar
+
+Pill-style toggle group using Button size `xs`. Shows count badges with `font-mono` numerals. Three states: All, Active, Completed.
+
+### UndoToast
+
+Fixed-position slide-up toast at bottom-center. Uses `.paper-card` styling with Undo button and dismiss X. Auto-dismisses after 5 seconds.
+
+### ThemeToggle
+
+Icon button in the header with sun/moon icon swap. Persists to localStorage with an inline `<script>` in `layout.tsx` that sets `.dark` class before paint.
 
 ---
 
 ## Layout
 
-Use a wide planning workspace:
+Centered single-column layout capped at `max-w-xl` for focused task management:
 
 ```tsx
-<main className="planner-bg min-h-screen flex-1 overflow-hidden">
-  <div className="container mx-auto max-w-[1500px] px-4 py-8 lg:py-12">
+<main className="flex-1 w-full planner-bg min-h-screen">
+  <div className="max-w-xl mx-auto">
+    <div className="paper-card p-5 lg:p-6 space-y-5">
 ```
 
-The main planner grid uses a sticky left command/graph rail and a wider right editing workspace:
+The sticky header uses `backdrop-blur-md` with a border separator. Content area is a `paper-card` panel with consistent spacing.
 
-```tsx
-grid gap-6 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.35fr)]
-```
-
-Mobile remains single-column with no sticky behavior.
+Mobile remains single-column with responsive padding (`p-4 lg:p-8`).
 
 ---
 
