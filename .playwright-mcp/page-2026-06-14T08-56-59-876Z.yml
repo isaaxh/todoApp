@@ -1,0 +1,77 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e2]:
+    - banner [ref=e3]:
+      - generic [ref=e4]:
+        - generic [ref=e6]: T
+        - heading "Task Board" [level=1] [ref=e7]
+        - button "Toggle theme" [ref=e8]:
+          - img
+          - generic [ref=e9]: Toggle theme
+    - main [ref=e10]:
+      - generic [ref=e12]:
+        - generic [ref=e15]: New task
+        - generic [ref=e17]:
+          - generic [ref=e18]:
+            - textbox "Add a todo..." [ref=e19]
+            - button "Set date" [ref=e21]:
+              - img
+              - generic [ref=e22]: Set date
+          - generic [ref=e23]:
+            - button "Low" [ref=e24]
+            - button "Medium" [ref=e25]
+            - button "High" [ref=e26]
+            - button [disabled]:
+              - img
+          - generic [ref=e27]:
+            - textbox "Add tag..." [ref=e28]
+            - button "Suggestions" [ref=e29]
+            - textbox "Notes (markdown supported)..." [ref=e30]
+        - generic [ref=e31]:
+          - img
+          - textbox "Search by title or tag..." [ref=e32]
+        - generic [ref=e33]:
+          - generic [ref=e34]:
+            - button "all 2" [ref=e35]:
+              - text: all
+              - generic [ref=e36]: "2"
+            - button "active 2" [ref=e37]:
+              - text: active
+              - generic [ref=e38]: "2"
+            - button "completed 0" [ref=e39]:
+              - text: completed
+              - generic [ref=e40]: "0"
+          - button [ref=e42]:
+            - img
+        - generic [ref=e43]:
+          - generic [ref=e46]: All tasks2
+          - generic [ref=e48]:
+            - generic [ref=e50]:
+              - checkbox [ref=e51]
+              - checkbox [ref=e52]
+              - generic [ref=e54]:
+                - generic [ref=e55]:
+                  - text: Simple task
+                  - generic [ref=e57]: medium
+                - generic [ref=e58]:
+                  - button [ref=e59]:
+                    - img
+                  - button [ref=e60]:
+                    - img
+            - generic [ref=e62]:
+              - checkbox [ref=e63]
+              - checkbox [ref=e64]
+              - generic [ref=e66]:
+                - generic [ref=e67]:
+                  - text: Task with tags
+                  - generic [ref=e68]:
+                    - generic [ref=e69]: medium
+                    - generic [ref=e70]: "#work"
+                    - generic [ref=e71]: "#urgent"
+                - generic [ref=e72]:
+                  - button [ref=e73]:
+                    - img
+                  - button [ref=e74]:
+                    - img
+  - button "Open Next.js Dev Tools" [ref=e80] [cursor=pointer]:
+    - img [ref=e81]
+  - alert [ref=e84]

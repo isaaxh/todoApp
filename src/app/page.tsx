@@ -52,7 +52,7 @@ export default function Home() {
 
       <main className="flex-1 w-full p-4 lg:p-8">
         <div className="max-w-xl mx-auto">
-          <div className="paper-card p-5 lg:p-6 space-y-5">
+          <div className="paper-card p-5 lg:p-6 space-y-5 animate-in fade-in slide-in-from-bottom-3 duration-500 fill-mode-both">
             <div className="flex items-center gap-2">
               <div className="h-1 w-8 rounded-full command-strip" />
               <span className="micro-label text-muted-foreground">New task</span>
@@ -83,7 +83,7 @@ export default function Home() {
               {(allTags.length > 0 || priorityFilter || tagFilter) && (
                 <div className="flex items-center gap-1.5 flex-1 justify-end">
                   {tagFilter && (
-                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] font-mono font-medium bg-primary/10 text-primary">
+                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] font-mono font-medium bg-primary/10 text-primary animate-in zoom-in-95 fade-in-0 duration-150">
                       {tagFilter}
                       <button type="button" onClick={() => setTagFilter(null)} className="hover:text-primary/80 transition-colors">
                         <X className="h-3 w-3" />
@@ -91,7 +91,7 @@ export default function Home() {
                     </span>
                   )}
                   {priorityFilter && (
-                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] font-mono font-medium bg-primary/10 text-primary capitalize">
+                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] font-mono font-medium bg-primary/10 text-primary capitalize animate-in zoom-in-95 fade-in-0 duration-150">
                       {priorityFilter}
                       <button type="button" onClick={() => setPriorityFilter(null)} className="hover:text-primary/80 transition-colors">
                         <X className="h-3 w-3" />
@@ -111,7 +111,7 @@ export default function Home() {
             </div>
 
             {showFilters && (
-              <div className="space-y-2">
+              <div className="animate-in fade-in slide-in-from-top-1 duration-200 space-y-2">
                 {allTags.length > 0 && (
                   <div className="flex gap-1.5 flex-wrap items-center">
                     {allTags.map((tag) => (

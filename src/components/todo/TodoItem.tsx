@@ -1,12 +1,12 @@
 "use client";
 
-import { memo, useState } from "react";
+import { memo, useCallback, useEffect, useRef, useState } from "react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { DatePicker } from "@/components/ui/date-picker";
-import { Eye, Pencil, Trash2, Check, X, ChevronUp } from "lucide-react";
+import { Pencil, Trash2, Check, X } from "lucide-react";
 import { Todo, type Priority } from "@/types/todo";
 import { BUILT_IN_TAGS } from "@/lib/tags";
 
@@ -65,6 +65,22 @@ function TodoItemInner({
   const [tagInput, setTagInput] = useState("");
   const [viewDetails, setViewDetails] = useState(false);
   const [showSuggestions, setShowSuggestions] = useState(false);
+  const cardRef = useRef<HTMLDivElement>(null);
+
+  const handleToggleDetails = useCallback(() => {
+    if (!isEditing) setViewDetails((v) => !v);
+  }, [isEditing]);
+
+  useEffect(() => {
+    if (!viewDetails) return;
+    const handleClickOutside = (e: MouseEvent) => {
+      if (cardRef.current && !cardRef.current.contains(e.target as Node)) {
+        setViewDetails(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, [viewDetails]);
 
   const addTag = () => {
     const t = tagInput.trim().toLowerCase();
@@ -101,10 +117,15 @@ function TodoItemInner({
   const overdue = isOverdue(todo.dueDate, todo.completed);
 
   return (
-    <div className={`flex items-start gap-3 py-3 px-3 group rounded-lg transition-colors hover:bg-muted/30 ${overdue ? "bg-destructive/5" : ""}`}>
+    <div
+      ref={cardRef}
+      onClick={handleToggleDetails}
+      className={`flex items-start gap-3 py-3 px-3 group rounded-lg transition-all duration-150 hover:-translate-y-0.5 hover:shadow-sm cursor-pointer ${overdue ? "bg-destructive/5" : ""} ${viewDetails ? "bg-muted/20" : ""}`}
+    >
       <Checkbox
         checked={todo.completed}
         onCheckedChange={() => onToggle(todo.id)}
+        onClick={(e) => e.stopPropagation()}
         className="mt-0.5"
       />
       {isEditing ? (
@@ -129,7 +150,7 @@ function TodoItemInner({
               size="icon"
               variant="default"
               className="h-8 w-8 shrink-0"
-              onClick={handleSave}
+              onClick={(e) => { e.stopPropagation(); handleSave(); }}
             >
               <Check className="h-4 w-4" />
             </Button>
@@ -137,7 +158,7 @@ function TodoItemInner({
               size="icon"
               variant="ghost"
               className="h-8 w-8 shrink-0"
-              onClick={handleCancel}
+              onClick={(e) => { e.stopPropagation(); handleCancel(); }}
             >
               <X className="h-4 w-4" />
             </Button>
@@ -217,7 +238,7 @@ function TodoItemInner({
           <div className="flex items-start gap-2">
             <div className="flex-1 min-w-0">
               <span
-                className={`text-sm font-medium leading-snug ${todo.completed ? "line-through text-muted-foreground" : ""}`}
+                className={`text-sm font-medium leading-snug transition-all duration-200 ${todo.completed ? "line-through text-muted-foreground" : ""}`}
               >
                 {todo.title}
               </span>
@@ -257,50 +278,27 @@ function TodoItemInner({
                 </div>
               )}
             </div>
-            <div className={`flex gap-1 shrink-0 pt-0.5 ${viewDetails ? "opacity-100" : "opacity-0 group-hover:opacity-100"} transition-opacity`}>
-              {viewDetails ? (
-                <Button
-                  size="icon"
-                  variant="ghost"
-                  className="h-7 w-7"
-                  onClick={() => setViewDetails(false)}
-                >
-                  <ChevronUp className="h-3.5 w-3.5" />
-                </Button>
-              ) : (
-                <>
-                  {(todo.notes || todo.tags.length > MAX_VISIBLE_TAGS) && (
-                    <Button
-                      size="icon"
-                      variant="ghost"
-                      className="h-7 w-7"
-                      onClick={() => setViewDetails(true)}
-                    >
-                      <Eye className="h-3.5 w-3.5" />
-                    </Button>
-                  )}
-                  <Button
-                    size="icon"
-                    variant="ghost"
-                    className="h-7 w-7"
-                    onClick={handleStartEdit}
-                  >
-                    <Pencil className="h-3.5 w-3.5" />
-                  </Button>
-                  <Button
-                    size="icon"
-                    variant="ghost"
-                    className="h-7 w-7 hover:text-destructive"
-                    onClick={() => onDelete(todo.id)}
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                  </Button>
-                </>
-              )}
+            <div className="flex gap-1 shrink-0 pt-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
+              <Button
+                size="icon"
+                variant="ghost"
+                className="h-7 w-7"
+                onClick={(e) => { e.stopPropagation(); handleStartEdit(); }}
+              >
+                <Pencil className="h-3.5 w-3.5" />
+              </Button>
+              <Button
+                size="icon"
+                variant="ghost"
+                className="h-7 w-7 hover:text-destructive"
+                onClick={(e) => { e.stopPropagation(); onDelete(todo.id); }}
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+              </Button>
             </div>
           </div>
           {viewDetails && (
-            <div className="flex flex-col gap-2 mt-1">
+            <div className="flex flex-col gap-2 mt-1 animate-in fade-in slide-in-from-top-1 duration-200">
               {todo.notes && (
                 <div className="text-xs text-muted-foreground/80 whitespace-pre-wrap leading-relaxed rounded-lg bg-muted/30 p-3">
                   {todo.notes}
@@ -308,7 +306,7 @@ function TodoItemInner({
               )}
               <button
                 type="button"
-                onClick={() => setViewDetails(false)}
+                onClick={(e) => { e.stopPropagation(); setViewDetails(false); }}
                 className="micro-label text-muted-foreground hover:text-foreground transition-colors self-start"
               >
                 Show less
