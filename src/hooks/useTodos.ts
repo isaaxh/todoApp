@@ -1,10 +1,16 @@
 "use client";
 
 import { useState, useEffect, useCallback, useMemo } from "react";
-import { Todo } from "@/types/todo";
+import { Todo, type Priority } from "@/types/todo";
 import { getFromStorage, setToStorage } from "@/lib/storage";
 
 export type Filter = "all" | "active" | "completed";
+
+const PRIORITY_WEIGHT: Record<Priority, number> = {
+  high: 0,
+  medium: 1,
+  low: 2,
+};
 
 export function useTodos() {
   const [state, setState] = useState<{ todos: Todo[]; loaded: boolean }>({
@@ -30,22 +36,26 @@ export function useTodos() {
     }
   }, [todos, loaded]);
 
-  const addTodo = useCallback((title: string, dueDate?: string | null) => {
-    if (!title.trim()) return;
-    setState((prev) => ({
-      ...prev,
-      todos: [
-        ...prev.todos,
-        {
-          id: crypto.randomUUID(),
-          title: title.trim(),
-          completed: false,
-          createdAt: Date.now(),
-          dueDate: dueDate ?? null,
-        },
-      ],
-    }));
-  }, []);
+  const addTodo = useCallback(
+    (title: string, dueDate?: string | null, priority?: Priority) => {
+      if (!title.trim()) return;
+      setState((prev) => ({
+        ...prev,
+        todos: [
+          ...prev.todos,
+          {
+            id: crypto.randomUUID(),
+            title: title.trim(),
+            completed: false,
+            createdAt: Date.now(),
+            dueDate: dueDate ?? null,
+            priority: priority ?? "medium",
+          },
+        ],
+      }));
+    },
+    [],
+  );
 
   const toggleTodo = useCallback((id: string) => {
     setState((prev) => ({
@@ -81,10 +91,21 @@ export function useTodos() {
     }));
   }, []);
 
+  const updatePriority = useCallback((id: string, priority: Priority) => {
+    setState((prev) => ({
+      ...prev,
+      todos: prev.todos.map((t) =>
+        t.id === id ? { ...t, priority } : t,
+      ),
+    }));
+  }, []);
+
   const filteredTodos = useMemo(() => {
     const sorted = (list: Todo[]) =>
       [...list].sort((a, b) => {
         if (a.completed !== b.completed) return Number(a.completed) - Number(b.completed);
+        const pw = PRIORITY_WEIGHT[a.priority] - PRIORITY_WEIGHT[b.priority];
+        if (pw !== 0) return pw;
         if (a.dueDate && b.dueDate) return a.dueDate.localeCompare(b.dueDate);
         if (a.dueDate) return -1;
         if (b.dueDate) return 1;
@@ -111,5 +132,6 @@ export function useTodos() {
     deleteTodo,
     updateTitle,
     updateDueDate,
+    updatePriority,
   };
 }

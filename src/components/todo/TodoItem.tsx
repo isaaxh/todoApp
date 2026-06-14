@@ -5,14 +5,18 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Pencil, Trash2, Check, X } from "lucide-react";
-import { Todo } from "@/types/todo";
+import { Todo, type Priority } from "@/types/todo";
 
 interface TodoItemProps {
   todo: Todo;
+  isEditing: boolean;
+  onStartEdit: () => void;
+  onStopEdit: () => void;
   onToggle: (id: string) => void;
   onDelete: (id: string) => void;
   onUpdateTitle: (id: string, title: string) => void;
   onUpdateDueDate: (id: string, dueDate: string | null) => void;
+  onUpdatePriority: (id: string, priority: Priority) => void;
 }
 
 function isOverdue(dueDate: string | null, completed: boolean): boolean {
@@ -25,29 +29,47 @@ function formatDueDate(dueDate: string): string {
   return d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
 }
 
+const priorityStyles: Record<Priority, string> = {
+  high: "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400",
+  medium: "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400",
+  low: "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400",
+};
+
+const priorities: Priority[] = ["low", "medium", "high"];
+
 export function TodoItem({
   todo,
+  isEditing,
+  onStartEdit,
+  onStopEdit,
   onToggle,
   onDelete,
   onUpdateTitle,
   onUpdateDueDate,
+  onUpdatePriority,
 }: TodoItemProps) {
-  const [editing, setEditing] = useState(false);
   const [editTitle, setEditTitle] = useState(todo.title);
   const [editDueDate, setEditDueDate] = useState(todo.dueDate ?? "");
+  const [editPriority, setEditPriority] = useState(todo.priority);
+
+  const handleStartEdit = () => {
+    setEditTitle(todo.title);
+    setEditDueDate(todo.dueDate ?? "");
+    setEditPriority(todo.priority);
+    onStartEdit();
+  };
 
   const handleSave = () => {
     if (editTitle.trim()) {
       onUpdateTitle(todo.id, editTitle);
     }
     onUpdateDueDate(todo.id, editDueDate || null);
-    setEditing(false);
+    onUpdatePriority(todo.id, editPriority);
+    onStopEdit();
   };
 
   const handleCancel = () => {
-    setEditTitle(todo.title);
-    setEditDueDate(todo.dueDate ?? "");
-    setEditing(false);
+    onStopEdit();
   };
 
   const overdue = isOverdue(todo.dueDate, todo.completed);
@@ -58,7 +80,7 @@ export function TodoItem({
         checked={todo.completed}
         onCheckedChange={() => onToggle(todo.id)}
       />
-      {editing ? (
+      {isEditing ? (
         <div className="flex flex-1 flex-col gap-1">
           <div className="flex gap-1">
             <Input
@@ -94,18 +116,35 @@ export function TodoItem({
               <X className="h-4 w-4" />
             </Button>
           </div>
+          <div className="flex gap-1">
+            {priorities.map((p) => (
+              <Button
+                key={p}
+                type="button"
+                variant={editPriority === p ? "default" : "outline"}
+                size="sm"
+                onClick={() => setEditPriority(p)}
+                className="flex-1 h-7 text-xs"
+              >
+                {p}
+              </Button>
+            ))}
+          </div>
         </div>
       ) : (
         <>
-          <div className="flex-1 min-w-0">
+          <div className="flex-1 min-w-0 flex items-center gap-2">
             <span
-              className={`text-sm ${todo.completed ? "line-through text-muted-foreground" : ""}`}
+              className={`text-sm truncate ${todo.completed ? "line-through text-muted-foreground" : ""}`}
             >
               {todo.title}
             </span>
+            <span className={`shrink-0 px-1.5 py-0.5 rounded text-[10px] font-medium leading-none ${priorityStyles[todo.priority]}`}>
+              {todo.priority}
+            </span>
             {todo.dueDate && (
               <span
-                className={`ml-2 text-xs ${
+                className={`shrink-0 text-xs ${
                   overdue ? "text-destructive font-medium" : "text-muted-foreground"
                 }`}
               >
@@ -118,11 +157,7 @@ export function TodoItem({
               size="icon"
               variant="ghost"
               className="h-8 w-8"
-              onClick={() => {
-                setEditing(true);
-                setEditTitle(todo.title);
-                setEditDueDate(todo.dueDate ?? "");
-              }}
+              onClick={handleStartEdit}
             >
               <Pencil className="h-4 w-4" />
             </Button>

@@ -1,6 +1,7 @@
 "use client";
 
-import { Todo } from "@/types/todo";
+import { useState } from "react";
+import { Todo, type Priority } from "@/types/todo";
 import { TodoItem } from "./TodoItem";
 
 interface TodoListProps {
@@ -9,6 +10,7 @@ interface TodoListProps {
   onDelete: (id: string) => void;
   onUpdateTitle: (id: string, title: string) => void;
   onUpdateDueDate: (id: string, dueDate: string | null) => void;
+  onUpdatePriority: (id: string, priority: Priority) => void;
 }
 
 export function TodoList({
@@ -17,7 +19,10 @@ export function TodoList({
   onDelete,
   onUpdateTitle,
   onUpdateDueDate,
+  onUpdatePriority,
 }: TodoListProps) {
+  const [editingId, setEditingId] = useState<string | null>(null);
+
   if (todos.length === 0) {
     return (
       <p className="text-sm text-muted-foreground text-center py-8">
@@ -32,10 +37,14 @@ export function TodoList({
         <TodoItem
           key={todo.id}
           todo={todo}
+          isEditing={editingId === todo.id}
+          onStartEdit={() => setEditingId(todo.id)}
+          onStopEdit={() => setEditingId(null)}
           onToggle={onToggle}
           onDelete={onDelete}
           onUpdateTitle={onUpdateTitle}
           onUpdateDueDate={onUpdateDueDate}
+          onUpdatePriority={onUpdatePriority}
         />
       ))}
     </div>

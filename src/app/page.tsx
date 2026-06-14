@@ -18,6 +18,7 @@ export default function Home() {
     deleteTodo,
     updateTitle,
     updateDueDate,
+    updatePriority,
   } = useTodos();
 
   return (
@@ -55,6 +56,7 @@ export default function Home() {
                 onDelete={deleteTodo}
                 onUpdateTitle={updateTitle}
                 onUpdateDueDate={updateDueDate}
+                onUpdatePriority={updatePriority}
               />
             </CardContent>
           </Card>
