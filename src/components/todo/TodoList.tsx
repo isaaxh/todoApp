@@ -34,6 +34,7 @@ export function TodoList({
     getScrollElement: () => scrollRef.current,
     estimateSize: () => 48,
     measureElement: (el) => el.getBoundingClientRect().height,
+    getItemKey: (index) => todos[index]?.id ?? index,
     overscan: 5,
   });
 

@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { DatePicker } from "@/components/ui/date-picker";
-import { Pencil, Trash2, Check, X, ChevronUp } from "lucide-react";
+import { Eye, Pencil, Trash2, Check, X, ChevronUp } from "lucide-react";
 import { Todo, type Priority } from "@/types/todo";
 import { BUILT_IN_TAGS } from "@/lib/tags";
 
@@ -63,7 +63,7 @@ function TodoItemInner({
   const [editNotes, setEditNotes] = useState(todo.notes ?? "");
   const [editTags, setEditTags] = useState<string[]>(todo.tags);
   const [tagInput, setTagInput] = useState("");
-  const [showAllTags, setShowAllTags] = useState(false);
+  const [viewDetails, setViewDetails] = useState(false);
   const [showSuggestions, setShowSuggestions] = useState(false);
 
   const addTag = () => {
@@ -234,53 +234,87 @@ function TodoItemInner({
                     {formatDueDate(todo.dueDate)}
                   </span>
                 )}
-                {todo.tags.length > 0 && (
-                  <>
-                    {(showAllTags ? todo.tags : todo.tags.slice(0, MAX_VISIBLE_TAGS)).map((tag) => (
-                      <span
-                        key={tag}
-                        className="micro-label text-muted-foreground"
-                      >
+                {viewDetails
+                  ? todo.tags.map((tag) => (
+                      <span key={tag} className="micro-label text-muted-foreground">
+                        #{tag}
+                      </span>
+                    ))
+                  : todo.tags.slice(0, MAX_VISIBLE_TAGS).map((tag) => (
+                      <span key={tag} className="micro-label text-muted-foreground">
                         #{tag}
                       </span>
                     ))}
-                    {todo.tags.length > MAX_VISIBLE_TAGS && (
-                      <button
-                        type="button"
-                        onClick={() => setShowAllTags(!showAllTags)}
-                        className="micro-label text-muted-foreground hover:text-foreground transition-colors"
-                      >
-                        {showAllTags ? <ChevronUp className="h-3 w-3" /> : `+${todo.tags.length - MAX_VISIBLE_TAGS}`}
-                      </button>
-                    )}
-                  </>
+                {!viewDetails && todo.tags.length > MAX_VISIBLE_TAGS && (
+                  <span className="micro-label text-muted-foreground">
+                    +{todo.tags.length - MAX_VISIBLE_TAGS}
+                  </span>
                 )}
               </div>
-              {todo.notes && (
+              {!viewDetails && todo.notes && (
                 <div className="text-xs text-muted-foreground/80 whitespace-pre-wrap mt-1.5 line-clamp-2 leading-relaxed">
                   {todo.notes}
                 </div>
               )}
             </div>
-            <div className="flex gap-1 shrink-0 opacity-0 group-hover:opacity-100 transition-opacity pt-0.5">
-              <Button
-                size="icon"
-                variant="ghost"
-                className="h-7 w-7"
-                onClick={handleStartEdit}
-              >
-                <Pencil className="h-3.5 w-3.5" />
-              </Button>
-              <Button
-                size="icon"
-                variant="ghost"
-                className="h-7 w-7 hover:text-destructive"
-                onClick={() => onDelete(todo.id)}
-              >
-                <Trash2 className="h-3.5 w-3.5" />
-              </Button>
+            <div className={`flex gap-1 shrink-0 pt-0.5 ${viewDetails ? "opacity-100" : "opacity-0 group-hover:opacity-100"} transition-opacity`}>
+              {viewDetails ? (
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  className="h-7 w-7"
+                  onClick={() => setViewDetails(false)}
+                >
+                  <ChevronUp className="h-3.5 w-3.5" />
+                </Button>
+              ) : (
+                <>
+                  {(todo.notes || todo.tags.length > MAX_VISIBLE_TAGS) && (
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      className="h-7 w-7"
+                      onClick={() => setViewDetails(true)}
+                    >
+                      <Eye className="h-3.5 w-3.5" />
+                    </Button>
+                  )}
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    className="h-7 w-7"
+                    onClick={handleStartEdit}
+                  >
+                    <Pencil className="h-3.5 w-3.5" />
+                  </Button>
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    className="h-7 w-7 hover:text-destructive"
+                    onClick={() => onDelete(todo.id)}
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </Button>
+                </>
+              )}
             </div>
           </div>
+          {viewDetails && (
+            <div className="flex flex-col gap-2 mt-1">
+              {todo.notes && (
+                <div className="text-xs text-muted-foreground/80 whitespace-pre-wrap leading-relaxed rounded-lg bg-muted/30 p-3">
+                  {todo.notes}
+                </div>
+              )}
+              <button
+                type="button"
+                onClick={() => setViewDetails(false)}
+                className="micro-label text-muted-foreground hover:text-foreground transition-colors self-start"
+              >
+                Show less
+              </button>
+            </div>
+          )}
         </div>
       )}
     </div>

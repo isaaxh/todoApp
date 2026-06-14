@@ -62,6 +62,7 @@ export function TodoForm({ onAdd }: TodoFormProps) {
             placeholder="Add a todo..."
             value={title}
             onChange={(e) => setTitle(e.target.value)}
+            autoComplete="off"
             className="flex-1"
           />
           <DatePicker

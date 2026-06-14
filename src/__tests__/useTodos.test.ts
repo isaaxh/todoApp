@@ -231,6 +231,38 @@ describe("Filtering", () => {
     expect(result.current.todos[0].title).toBe("Work");
   });
 
+  it("filters by priority", () => {
+    const { result } = renderHook(() => useTodos());
+
+    act(() => { result.current.addTodo("Low task", null, "low"); });
+    act(() => { result.current.addTodo("High task", null, "high"); });
+    act(() => { result.current.addTodo("Medium task", null, "medium"); });
+
+    act(() => { result.current.setPriorityFilter("high"); });
+
+    expect(result.current.todos).toHaveLength(1);
+    expect(result.current.todos[0].title).toBe("High task");
+  });
+
+  it("sorts all tab by createdAt descending", () => {
+    vi.useFakeTimers();
+    const { result } = renderHook(() => useTodos());
+
+    vi.setSystemTime(1000);
+    act(() => { result.current.addTodo("First"); });
+    vi.setSystemTime(2000);
+    act(() => { result.current.addTodo("Second"); });
+    vi.setSystemTime(3000);
+    act(() => { result.current.addTodo("Third"); });
+
+    expect(result.current.todos).toHaveLength(3);
+    expect(result.current.todos[0].title).toBe("Third");
+    expect(result.current.todos[1].title).toBe("Second");
+    expect(result.current.todos[2].title).toBe("First");
+
+    vi.useRealTimers();
+  });
+
   it("filters by search query matching title", () => {
     const { result } = renderHook(() => useTodos());
 

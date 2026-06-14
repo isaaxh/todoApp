@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { useTodos } from "@/hooks/useTodos";
 import { TodoForm } from "@/components/todo/TodoForm";
 import { TodoList } from "@/components/todo/TodoList";
@@ -8,9 +9,10 @@ import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { UndoToast } from "@/components/ui/toast";
-import { Search, X } from "lucide-react";
+import { Search, X, ListFilter } from "lucide-react";
 
 export default function Home() {
+  const [showFilters, setShowFilters] = useState(false);
   const {
     todos,
     allTodos,
@@ -18,6 +20,8 @@ export default function Home() {
     setFilter,
     tagFilter,
     setTagFilter,
+    priorityFilter,
+    setPriorityFilter,
     allTags,
     searchQuery,
     setSearchQuery,
@@ -65,32 +69,77 @@ export default function Home() {
               />
             </div>
 
-            <FilterBar
-              filter={filter}
-              onFilterChange={setFilter}
-              counts={{
-                all: allTodos.length,
-                active: allTodos.filter((t) => !t.completed).length,
-                completed: allTodos.filter((t) => t.completed).length,
-              }}
-            />
+            <div className="flex items-center gap-2">
+              <FilterBar
+                filter={filter}
+                onFilterChange={setFilter}
+                counts={{
+                  all: allTodos.length,
+                  active: allTodos.filter((t) => !t.completed).length,
+                  completed: allTodos.filter((t) => t.completed).length,
+                }}
+              />
 
-            {allTags.length > 0 && (
-              <div className="flex gap-1.5 flex-wrap items-center">
-                {allTags.map((tag) => (
+              {(allTags.length > 0 || priorityFilter || tagFilter) && (
+                <div className="flex items-center gap-1.5 flex-1 justify-end">
+                  {tagFilter && (
+                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] font-mono font-medium bg-primary/10 text-primary">
+                      {tagFilter}
+                      <button type="button" onClick={() => setTagFilter(null)} className="hover:text-primary/80 transition-colors">
+                        <X className="h-3 w-3" />
+                      </button>
+                    </span>
+                  )}
+                  {priorityFilter && (
+                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] font-mono font-medium bg-primary/10 text-primary capitalize">
+                      {priorityFilter}
+                      <button type="button" onClick={() => setPriorityFilter(null)} className="hover:text-primary/80 transition-colors">
+                        <X className="h-3 w-3" />
+                      </button>
+                    </span>
+                  )}
                   <Button
-                    key={tag}
-                    variant={tagFilter === tag ? "default" : "outline"}
-                    size="sm"
-                    onClick={() => setTagFilter(tagFilter === tag ? null : tag)}
-                    className="h-6 text-xs px-2"
+                    variant={showFilters ? "default" : "ghost"}
+                    size="icon"
+                    className="h-7 w-7"
+                    onClick={() => setShowFilters(!showFilters)}
                   >
-                    {tag}
-                    {tagFilter === tag && (
-                      <X className="h-3 w-3 ml-1" onClick={(e) => { e.stopPropagation(); setTagFilter(null); }} />
-                    )}
+                    <ListFilter className="h-4 w-4" />
                   </Button>
-                ))}
+                </div>
+              )}
+            </div>
+
+            {showFilters && (
+              <div className="space-y-2">
+                {allTags.length > 0 && (
+                  <div className="flex gap-1.5 flex-wrap items-center">
+                    {allTags.map((tag) => (
+                      <Button
+                        key={tag}
+                        variant={tagFilter === tag ? "default" : "outline"}
+                        size="sm"
+                        onClick={() => setTagFilter(tagFilter === tag ? null : tag)}
+                        className="h-6 text-xs px-2"
+                      >
+                        {tag}
+                      </Button>
+                    ))}
+                  </div>
+                )}
+                <div className="flex gap-1.5 flex-wrap items-center">
+                  {(["low", "medium", "high"] as const).map((p) => (
+                    <Button
+                      key={p}
+                      variant={priorityFilter === p ? "default" : "outline"}
+                      size="sm"
+                      onClick={() => setPriorityFilter(priorityFilter === p ? null : p)}
+                      className="h-6 text-xs px-2 capitalize"
+                    >
+                      {p}
+                    </Button>
+                  ))}
+                </div>
               </div>
             )}
 

@@ -1,0 +1,46 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e2]:
+    - banner [ref=e3]:
+      - generic [ref=e4]:
+        - generic [ref=e6]: T
+        - heading "Task Board" [level=1] [ref=e7]
+        - button "Toggle theme" [ref=e8]:
+          - img
+          - generic [ref=e9]: Toggle theme
+    - main [ref=e10]:
+      - generic [ref=e12]:
+        - generic [ref=e15]: New task
+        - generic [ref=e17]:
+          - generic [ref=e18]:
+            - textbox "Add a todo..." [ref=e19]
+            - button "Set date" [ref=e21]:
+              - img
+              - generic [ref=e22]: Set date
+          - generic [ref=e23]:
+            - button "Low" [ref=e24]
+            - button "Medium" [ref=e25]
+            - button "High" [ref=e26]
+            - button [disabled]:
+              - img
+          - generic [ref=e27]:
+            - textbox "Add tag..." [ref=e28]
+            - button "Suggestions" [ref=e29]
+            - textbox "Notes (markdown supported)..." [ref=e30]
+        - generic [ref=e31]:
+          - img
+          - textbox "Search by title or tag..." [ref=e32]
+        - generic [ref=e34]:
+          - button "all 0" [ref=e35]:
+            - text: all
+            - generic [ref=e36]: "0"
+          - button "active 0" [ref=e37]:
+            - text: active
+            - generic [ref=e38]: "0"
+          - button "completed 0" [ref=e39]:
+            - text: completed
+            - generic [ref=e40]: "0"
+        - generic [ref=e41]:
+          - generic [ref=e44]: All tasks0
+          - paragraph [ref=e45]: No todos yet. Add one above!
+  - button "Open Next.js Dev Tools" [ref=e51] [cursor=pointer]:
+    - img [ref=e52]

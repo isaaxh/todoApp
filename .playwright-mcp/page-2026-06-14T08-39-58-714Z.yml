@@ -1,0 +1,106 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e2]:
+    - banner [ref=e3]:
+      - generic [ref=e4]:
+        - generic [ref=e6]: T
+        - heading "Task Board" [level=1] [ref=e7]
+        - button "Toggle theme" [ref=e8]:
+          - img
+          - generic [ref=e9]: Toggle theme
+    - main [ref=e10]:
+      - generic [ref=e12]:
+        - generic [ref=e15]: New task
+        - generic [ref=e17]:
+          - generic [ref=e18]:
+            - textbox "Add a todo..." [ref=e19]
+            - button "Set date" [ref=e21]:
+              - img
+              - generic [ref=e22]: Set date
+          - generic [ref=e23]:
+            - button "Low" [ref=e24]
+            - button "Medium" [ref=e25]
+            - button "High" [ref=e26]
+            - button [disabled]:
+              - img
+          - generic [ref=e27]:
+            - textbox "Add tag..." [ref=e28]
+            - button "Suggestions" [ref=e29]
+            - textbox "Notes (markdown supported)..." [ref=e30]
+        - generic [ref=e31]:
+          - img
+          - textbox "Search by title or tag..." [ref=e32]
+        - generic [ref=e33]:
+          - button "all 3" [ref=e34]:
+            - text: all
+            - generic [ref=e35]: "3"
+          - button "active 3" [ref=e36]:
+            - text: active
+            - generic [ref=e37]: "3"
+          - button "completed 0" [ref=e38]:
+            - text: completed
+            - generic [ref=e39]: "0"
+        - generic [ref=e40]:
+          - button "design" [ref=e41]
+          - button "follow-up" [ref=e42]
+          - button "meeting" [ref=e43]
+          - button "urgent" [ref=e44]
+          - button "work" [ref=e45]
+        - generic [ref=e46]:
+          - button "low" [ref=e47]
+          - button "medium" [ref=e48]
+          - button "high" [ref=e49]
+        - generic [ref=e50]:
+          - generic [ref=e53]: All tasks3
+          - generic [ref=e55]:
+            - generic [ref=e57]:
+              - checkbox [ref=e58]
+              - checkbox [ref=e59]
+              - generic [ref=e61]:
+                - generic [ref=e62]:
+                  - text: Read design docs
+                  - generic [ref=e63]:
+                    - generic [ref=e64]: medium
+                    - generic [ref=e65]: "#design"
+                  - generic [ref=e66]: Review the new component library spec
+                - generic [ref=e67]:
+                  - button [ref=e68]:
+                    - img
+                  - button [ref=e69]:
+                    - img
+                  - button [ref=e70]:
+                    - img
+            - generic [ref=e72]:
+              - checkbox [ref=e73]
+              - checkbox [ref=e74]
+              - generic [ref=e76]:
+                - generic [ref=e77]:
+                  - text: Grab coffee
+                  - generic [ref=e79]: medium
+                - generic [ref=e80]:
+                  - button [ref=e81]:
+                    - img
+                  - button [ref=e82]:
+                    - img
+            - generic [ref=e84]:
+              - checkbox [ref=e85]
+              - checkbox [ref=e86]
+              - generic [ref=e88]:
+                - generic [ref=e89]:
+                  - text: Weekly team sync
+                  - generic [ref=e90]:
+                    - generic [ref=e91]: medium
+                    - generic [ref=e92]: "#work"
+                    - generic [ref=e93]: "#meeting"
+                    - generic [ref=e94]: "#urgent"
+                    - generic [ref=e95]: "+1"
+                  - generic [ref=e96]: "Agenda items: 1. Q2 review 2. Budget 3. Headcount Action items: - Follow-up with design - Prepare Q3 roadmap"
+                - generic [ref=e97]:
+                  - button [ref=e98]:
+                    - img
+                  - button [ref=e99]:
+                    - img
+                  - button [ref=e100]:
+                    - img
+  - button "Open Next.js Dev Tools" [ref=e106] [cursor=pointer]:
+    - img [ref=e107]
+  - alert [ref=e110]

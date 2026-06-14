@@ -19,6 +19,7 @@ export function useTodos() {
   });
   const [filter, setFilter] = useState<Filter>("all");
   const [tagFilter, setTagFilter] = useState<string | null>(null);
+  const [priorityFilter, setPriorityFilter] = useState<Priority | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [lastDeleted, setLastDeleted] = useState<Todo | null>(null);
   const undoTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -164,6 +165,10 @@ export function useTodos() {
       list = list.filter((t) => t.tags.includes(tagFilter));
     }
 
+    if (priorityFilter) {
+      list = list.filter((t) => t.priority === priorityFilter);
+    }
+
     if (searchQuery.trim()) {
       const q = searchQuery.trim().toLowerCase();
       list = list.filter(
@@ -173,7 +178,13 @@ export function useTodos() {
       );
     }
 
-    const sorted = (input: Todo[]) =>
+    const sortByCreatedAt = (input: Todo[]) =>
+      [...input].sort((a, b) => {
+        if (a.completed !== b.completed) return Number(a.completed) - Number(b.completed);
+        return b.createdAt - a.createdAt;
+      });
+
+    const sortByPriority = (input: Todo[]) =>
       [...input].sort((a, b) => {
         if (a.completed !== b.completed) return Number(a.completed) - Number(b.completed);
         const pw = PRIORITY_WEIGHT[a.priority] - PRIORITY_WEIGHT[b.priority];
@@ -186,13 +197,13 @@ export function useTodos() {
 
     switch (filter) {
       case "active":
-        return sorted(list.filter((t) => !t.completed));
+        return sortByPriority(list.filter((t) => !t.completed));
       case "completed":
         return list.filter((t) => t.completed);
       default:
-        return sorted(list);
+        return sortByCreatedAt(list);
     }
-  }, [todos, filter, tagFilter, searchQuery]);
+  }, [todos, filter, tagFilter, priorityFilter, searchQuery]);
 
   return {
     todos: filteredTodos,
@@ -201,6 +212,8 @@ export function useTodos() {
     setFilter,
     tagFilter,
     setTagFilter,
+    priorityFilter,
+    setPriorityFilter,
     allTags,
     searchQuery,
     setSearchQuery,
